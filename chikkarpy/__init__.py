@@ -14,9 +14,19 @@
 
 from .chikkar import Chikkar
 
-from pkg_resources import get_distribution, DistributionNotFound
 try:
-    __version__ = get_distribution(__name__).version
-except DistributionNotFound:
+    # Use importlib.metadata for Python 3.8+
+    from importlib.metadata import version, PackageNotFoundError
+except ImportError:
+    # Fallback for Python < 3.8
+    version = None
+    PackageNotFoundError = Exception
+
+try:
+    if version:
+        __version__ = version("chikkarpy")
+    else:
+        raise PackageNotFoundError
+except PackageNotFoundError:
     # package is not installed
     pass
